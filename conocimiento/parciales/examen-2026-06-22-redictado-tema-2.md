@@ -19,35 +19,35 @@ escenario_ciudad:
 
 ## Enunciado
 
-Introducción a la Informática, primer redictado, tema 2. En los códigos, `HFELE` y `HPELE` son las abreviaturas de `HayFlorEnLaEsquina` y `HayPapelEnLaEsquina`; `HFELB`, de `HayFlorEnLaBolsa`, y `HPEIN`, de `HayPapelEnLaBolsa`.
+Introducción a la Informática, primer redictado, tema 2. En los códigos, `HFELE` y `HPELE` son las abreviaturas de `HayFlorEnLaEsquina` y `HayPapelEnLaEsquina`; `HFELB` y `HPELB`, de `HayFlorEnLaBolsa` y `HayPapelEnLaBolsa`.
 
 ### 1. Indique la opción correcta para que el robot intente dejar una flor si la esquina no tiene ninguna.
 
 **A:**
 
 ```rinfo
-si (~HFELE & ~(~HFELE))
+si (~HFELE & ~(~HFELB))
   depositarFlor
 ```
 
 **B:**
 
 ```rinfo
-si ~(HFELE | ~HFELE)
+si ~(HFELE | ~HFELB)
   depositarFlor
 ```
 
 **C:**
 
 ```rinfo
-si ~(HFELE & ~HFELE)
+si ~(HFELE & ~HFELB)
   depositarFlor
 ```
 
 **D:**
 
 ```rinfo
-si (~HFELE | HFELE)
+si (~HFELE | HFELB)
   depositarFlor
 ```
 
@@ -85,8 +85,8 @@ fin
 ### 3. Indique cuál es la condición equivalente a `(HFELB | ~(PosCa < 100))`.
 
 - **A:** `(~(~HFELB) | (PosCa = 100))`
-- **B:** `~(~HFELB & (PosCa < 100))`
-- **C:** `~(~HFELB | (PosCa = 100))`
+- **B:** `~(~HFELB & (PosCa > 100))`
+- **C:** `~(~HFELB | (PosCa < 100))`
 
 ### 4. Indique la solución correcta más adecuada. El robot debe recorrer la avenida 1 buscando una esquina que tenga solamente flores (seguro existe). Al finalizar, debe informar en qué calle la encontró.
 
@@ -95,7 +95,7 @@ fin
 ```rinfo
 robot robot1
 comenzar
-  mientras (PosCa < 100)
+  mientras (PosCa <= 100)
     si (HFELE & ~HPELE)
       Informar(PosCa)
     sino
@@ -135,7 +135,7 @@ fin
 ```rinfo
 robot robot1
 comenzar
-  mientras ((HFELE & ~HPELE) | ~HFELE)
+  mientras ((HFELE & HPELE) | ~HFELE)
     mover
   Informar(PosCa)
 fin
@@ -202,7 +202,7 @@ comenzar
       mientras (HPELE)
         tomarPapel
         pap := pap + 1
-      mientras (HPEIN)
+      mientras (HPELB)
         depositarPapel
       mover
     Informar(pap)
@@ -242,17 +242,17 @@ Programe al robot para que recorra una escalera de 6 escalones de 4x4 cuadras in
 
 ## Solución
 
-**Respuestas:** 1 H · 2 D · 3 B · 4 H · 5 C.
+**Respuestas:** 1 G · 2 D · 3 A · 4 D · 5 C.
 
-**1, opción H (C y D), con una aclaración.** Las cuatro condiciones combinan `HFELE` con su propia negación, así que ninguna depende de la esquina. La A y la B son siempre falsas ("tiene flor y no tiene flor"; "ni tiene ni no tiene"): el robot nunca deja nada. La C y la D son siempre verdaderas: el robot **intenta** dejar una flor en cualquier esquina, y por lo tanto también en la que no tiene ninguna. Por eso el enunciado dice "intente". Ojo: la condición que dejaría la flor **solo** en una esquina sin flores es `~HFELE`, y no aparece entre las opciones.
+**1, opción G (A y B).** Para dejar una flor hacen falta dos cosas: que la esquina no tenga (`~HFELE`) y tener una en la bolsa (`HFELB`), unidas con `&`. La A lo escribe así, con una doble negación que se va: `~(~HFELB)` es `HFELB`. La B es lo mismo por De Morgan: `~(HFELE | ~HFELB)` es `~HFELE & HFELB`. La C, por De Morgan, es `~HFELE | HFELB`, y la D es exactamente eso: con `|` el robot intenta dejar una flor en una esquina que ya tiene flores (si tiene en la bolsa) o sin tener ninguna en la bolsa (si la esquina está vacía), y ahí el programa se corta con error.
 
 **2, opción D: se detiene en (1,7).** El `mientras` sigue mientras la esquina **no** tenga solo flores. (1,1) está vacía: entra y mueve 3, a (1,4). (1,4) tiene flores y papeles: no es "solo flores", entra y mueve 3, a (1,7). (1,7) tiene solo flores: corta. La condición se mira cada 3 cuadras, así que (1,3) nunca se revisa: está para tentar a quien cree que mira todas las esquinas.
 
-**3, opción B.** Por De Morgan, `~(~HFELB & (PosCa < 100))` es `~~HFELB | ~(PosCa < 100)`, o sea `HFELB | ~(PosCa < 100)`: la misma condición, solo con reglas de lógica. La A también da lo mismo dentro de la ciudad, pero porque `~(PosCa < 100)` es `PosCa >= 100` y la calle no pasa de 100: no es una equivalencia lógica, depende del tamaño de la ciudad. La C es la negación de la A.
+**3, opción A.** `~(PosCa < 100)` es `PosCa >= 100`, y como la calle no pasa de 100, dentro de la ciudad es lo mismo que `PosCa = 100`. La doble negación de la A se va (`~(~HFELB)` es `HFELB`), así que la A dice `HFELB | (PosCa = 100)`: la misma condición. La B, por De Morgan, es `HFELB | (PosCa <= 100)`, que dentro de la ciudad es siempre verdadera. La C, por De Morgan, es `HFELB & (PosCa >= 100)`: pide las dos cosas a la vez.
 
-**4, opción H (ninguna).** La A, al encontrar la esquina, informa y no mueve: la condición sigue igual y el robot informa para siempre. La B calcula `encontrada` una sola vez, antes del `mientras`, y nunca la actualiza: si (1,1) no es la buscada, el robot camina hasta caerse. La C informa la misma calle en cada vuelta que le queda al `repetir 99`, no una sola vez. La D sigue caminando justamente cuando la esquina tiene solo flores (la primera parte del `|`). La correcta sería `mientras ~(HFELE & ~HPELE)` con `mover` adentro e `Informar(PosCa)` afuera.
+**4, opción D.** La D sigue caminando mientras la esquina tenga las dos cosas o no tenga flor, o sea mientras **no** tenga solo flores: por De Morgan, `(HFELE & HPELE) | ~HFELE` es `~(HFELE & ~HPELE)`. Frena justo en la buscada e informa la calle una vez. Como seguro existe, no hace falta cuidar la calle 100. Las otras fallan así: la A, al encontrar la esquina, informa y no mueve, así que la condición sigue igual y el robot informa para siempre. La B calcula `encontrada` una sola vez, antes del `mientras`, y nunca la actualiza: si (1,1) no es la buscada, el robot camina hasta caerse. La C informa la misma calle en cada vuelta que le queda al `repetir 99`, no una sola vez.
 
-**5, opción C.** Para no modificar la esquina hay que devolver exactamente lo que se tomó en **esa** esquina. La C junta contando y después vacía la bolsa (`HPEIN` es "hay papel en la bolsa"): devuelve todo lo de esa esquina, y `pap` sigue sumando por lado. La A deposita `pap`, que es el acumulado del lado: desde la segunda esquina con papeles intenta dejar más de los que tiene en la bolsa. La B toma y devuelve el mismo papel adentro del `mientras`: la esquina siempre tiene papel y el ciclo no termina. La D pone `pap` en 0 en cada esquina (informa solo la última) y en el segundo lado ya está en la calle 100, así que el `mientras` no entra. Cada lado mira 99 esquinas: la esquina 100 de un lado es la primera del siguiente, así que se cuentan todas una vez.
+**5, opción C.** Para no modificar la esquina hay que devolver exactamente lo que se tomó en **esa** esquina. La C junta contando y después vacía la bolsa (`HPELB` es "hay papel en la bolsa"): devuelve todo lo de esa esquina, y `pap` sigue sumando por lado. La A deposita `pap`, que es el acumulado del lado: desde la segunda esquina con papeles intenta dejar más de los que tiene en la bolsa. La B toma y devuelve el mismo papel adentro del `mientras`: la esquina siempre tiene papel y el ciclo no termina. La D pone `pap` en 0 en cada esquina (informa solo la última) y en el segundo lado ya está en la calle 100, así que el `mientras` no entra. Cada lado mira 99 esquinas: la esquina 100 de un lado es la primera del siguiente, así que se cuentan todas una vez.
 
 **6.** Lo que hay que sacar del enunciado antes de escribir:
 

@@ -22,7 +22,7 @@ Introducción a la Informática, Ingreso 2025, tema 1. En los códigos, `HFELE` 
 **A:**
 
 ```rinfo
-si ~(HFELE | ~HPELE) | (PosCa < 50)
+si ~(~HFELE | ~HPELE) | (PosCa < 51)
   cont := cont + 1
 ```
 
@@ -72,8 +72,8 @@ comenzar
   si (~HPELE)
     repetir 3
       derecha
-    mientras (~HPELE & HFELE)
-      mover
+  mientras (~HPELE & HFELE)
+    mover
 fin
 ```
 
@@ -158,18 +158,21 @@ variables
   canTot: numero
   canCa: numero
 comenzar
-  derecha
-  canCa := 0
-  repetir 4
-    canTot := 0
-    repetir 99
-      si (HPELE & HFELE)
-        canCa := canCa + 1
-      mover
-    Informar(canCa)
-    canTot := canTot + canCa
-    Pos(1, PosCa + 2)
-  Informar(canTot)
+  canTot: numero
+  canCa: numero
+  comenzar
+    derecha
+    canCa := 0
+    repetir 4
+      canTot := 0
+      repetir 99
+        si (HPELE & HFELE)
+          canCa := canCa + 1
+        mover
+      Informar(canCa)
+      canTot := canTot + canCa
+      Pos(1, PosCa + 2)
+    Informar(canTot)
 fin
 ```
 
@@ -229,14 +232,14 @@ fin
 
 **Respuestas:** 1 E · 2 D · 3 C · 4 E · 5 C.
 
-**1, opción E (B y C).** "No está vacía" es "tiene flor o papel": `HFELE | HPELE`, y se une con `&` a la calle, porque se piden las dos cosas. La C lo escribe directo. La B es lo mismo por De Morgan: `~(~HFELE & ~HPELE)` es `HFELE | HPELE`. La A une con `|`, así que cuenta cualquier esquina por debajo de la calle 50 aunque esté vacía. La D pide "le falta flor o le falta papel", que es verdadero en una esquina vacía.
+**1, opción E (B y C).** "No está vacía" es "tiene flor o papel": `HFELE | HPELE`, y se une con `&` a la calle, porque se piden las dos cosas. La C lo escribe directo. La B es lo mismo por De Morgan: `~(~HFELE & ~HPELE)` es `HFELE | HPELE`. La A une con `|` (y además pregunta por las dos cosas a la vez y toma la calle 50 como menor), así que cuenta cualquier esquina por debajo de la calle 51 aunque esté vacía. La D pide "le falta flor o le falta papel", que es verdadero en una esquina vacía.
 
 **2, opción D: se detiene en (2,98).** Hay que seguir la orientación paso a paso, que es donde está la trampa:
 
 - `Pos(1,100)` no cambia la orientación: el robot sigue mirando hacia arriba.
 - Dos `derecha`: queda mirando hacia abajo. Dos `mover`: baja a (1,98).
 - En (1,98) no hay papel, así que entra al `si`. Tres `derecha` desde abajo: izquierda, arriba, derecha. Queda mirando hacia la derecha (al este), no hacia abajo.
-- El `mientras` pide sin papel y con flor. (1,98) cumple: mueve a (2,98). (2,98) está vacía: no tiene flor, y corta.
+- El `mientras` va después del `si` (se ejecuta entre o no entre al `si`) y pide sin papel y con flor. (1,98) cumple: mueve a (2,98). (2,98) está vacía: no tiene flor, y corta.
 
 La E, (3,98), es el error de mover una vez de más. La (1,50) y la (50,98) están para tentar a quien cree que el robot sigue bajando o que va a buscar la próxima flor. En la solución, el programa de abajo es este mismo código con dos `Informar` agregados al final para ver dónde quedó el robot. Corrélo en el emulador: informa 2 y 98.
 
@@ -244,7 +247,7 @@ La E, (3,98), es el error de mover una vez de más. La (1,50) y la (50,98) está
 
 **4, opción E (B y C).** "Hasta encontrar una esquina con flor o sin papel" se escribe "mientras **no** (flor o sin papel)": `~(HFELE | ~HPELE)`, que es la B. Por De Morgan es `~HFELE & HPELE` ("sin flor y con papel"), que es la C. Como la esquina puede no existir, las dos frenan además en la calle 100 con `PosCa < 100`, y así el robot no se cae. La A sigue **mientras** la esquina cumple, que es al revés: frena en la primera esquina sin flor y con papel.
 
-**5, opción C.** Cada calle tiene 100 esquinas y 99 movimientos: hay que mirar las 100. La C mira y mueve 99 veces (esquinas 1 a 99) y después mira la 100. La D se olvida de la última esquina de cada calle. La A no gira a la derecha (recorre una avenida, no una calle), no reinicia `canCa` por calle y suma 1 al total en vez de sumar las vacías de la calle. La B cuenta las esquinas que tienen las dos cosas, no las vacías, y pone el total en 0 en cada vuelta. En la C, `canCa` arranca en 0 en cada calle y `canTot` una sola vez, antes de las 4.
+**5, opción C.** Cada calle tiene 100 esquinas y 99 movimientos: hay que mirar las 100. La C mira y mueve 99 veces (esquinas 1 a 99) y después mira la 100. La D se olvida de la última esquina de cada calle. La A no gira a la derecha (recorre una avenida, no una calle), no reinicia `canCa` por calle y suma 1 al total en vez de sumar las vacías de la calle. La B ni siquiera compila: repite la declaración de las variables y abre un segundo `comenzar` adentro del cuerpo. Además cuenta las esquinas que tienen las dos cosas, no las vacías, y pone el total en 0 en cada vuelta. En la C, `canCa` arranca en 0 en cada calle y `canTot` una sola vez, antes de las 4.
 
 ```rinfo
 programa Examen2026Tema1Pregunta2
@@ -261,8 +264,8 @@ robots
     si ~(HayPapelEnLaEsquina)
       repetir 3
         derecha
-      mientras ~(HayPapelEnLaEsquina) & HayFlorEnLaEsquina
-        mover
+    mientras ~(HayPapelEnLaEsquina) & HayFlorEnLaEsquina
+      mover
     Informar(PosAv)
     Informar(PosCa)
   fin
