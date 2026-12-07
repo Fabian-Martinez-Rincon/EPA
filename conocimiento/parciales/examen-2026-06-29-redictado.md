@@ -266,46 +266,51 @@ Programe al robot para que camine por el perímetro de la ciudad hasta encontrar
 - **"Al menos 2 flores" obliga a contar**: se toman contando y se devuelven todas, así la esquina queda igual. Para el papel alcanza con preguntar si hay.
 - **Para caminar por la calle 50 hay que mirar a la derecha**, pero la orientación depende de en qué lado frenó. Por eso se lleva la cuenta de los giros (`orient`: 0 arriba, 1 derecha, 2 abajo, 3 izquierda) y después se gira hasta mirar a la derecha.
 - **El tramo de (15,50) a (27,50) tiene 13 esquinas y 12 cuadras**: se mira antes de cada `mover` y una vez más al final.
+- **Todo va en el cuerpo del robot**, sin procesos: en Introducción a la Informática no se ven procesos ni parámetros. El conteo de flores se escribe dos veces: para la esquina de arranque y para cada esquina a la que llega.
 
 ```rinfo
 programa Redictado2026Perimetro
-procesos
-  proceso Girar(ES orient: numero)
+areas
+  ciudad: AreaC(1,1,100,100)
+robots
+  robot robot1
+  variables
+    orient: numero
+    flo: numero
+    pasos: numero
+    lado: numero
+    vacias: numero
   comenzar
-    derecha
-    orient := orient + 1
-    si orient = 4
-      orient := 0
-  fin
-  proceso ContarFlores(ES flo: numero)
-  comenzar
+    orient := 0
+    pasos := 0
+    lado := 0
     flo := 0
     mientras HayFlorEnLaEsquina
       tomarFlor
       flo := flo + 1
     repetir flo
       depositarFlor
-  fin
-  proceso Perimetro(ES orient: numero)
-  variables
-    flo: numero
-    pasos: numero
-    lado: numero
-  comenzar
-    pasos := 0
-    lado := 0
-    ContarFlores(flo)
     mientras ~(HayPapelEnLaEsquina & (flo >= 2)) & (pasos < 396)
       mover
       pasos := pasos + 1
       lado := lado + 1
       si lado = 99
-        Girar(orient)
+        derecha
+        orient := orient + 1
+        si orient = 4
+          orient := 0
         lado := 0
-      ContarFlores(flo)
-  fin
-  proceso TramoCalle50(ES vacias: numero)
-  comenzar
+      flo := 0
+      mientras HayFlorEnLaEsquina
+        tomarFlor
+        flo := flo + 1
+      repetir flo
+        depositarFlor
+    mientras orient <> 1
+      derecha
+      orient := orient + 1
+      si orient = 4
+        orient := 0
     vacias := 0
     Pos(15,50)
     repetir 12
@@ -314,20 +319,6 @@ procesos
       mover
     si ~(HayFlorEnLaEsquina) & ~(HayPapelEnLaEsquina)
       vacias := vacias + 1
-  fin
-areas
-  ciudad: AreaC(1,1,100,100)
-robots
-  robot robot1
-  variables
-    orient: numero
-    vacias: numero
-  comenzar
-    orient := 0
-    Perimetro(orient)
-    mientras orient <> 1
-      Girar(orient)
-    TramoCalle50(vacias)
     Informar(vacias)
   fin
 variables
@@ -340,8 +331,9 @@ fin
 
 Lo que mira quien corrige:
 
-- `ContarFlores` devuelve exactamente lo que tomó en **esa** esquina (`flo` arranca en 0 en cada una), así ninguna esquina cambia.
-- La esquina de arranque, (1,1), también se revisa: por eso hay un `ContarFlores` antes del `mientras`.
+- `flo` vuelve a 0 en **cada** esquina y `repetir flo` devuelve exactamente lo que se tomó ahí, así ninguna esquina cambia.
+- La esquina de arranque, (1,1), también se revisa: por eso hay un conteo de flores antes del `mientras`.
+- `orient` vuelve a 0 al llegar a 4: si el robot da la vuelta entera, el `mientras orient <> 1` igual termina.
 - `Pos` no cambia la orientación. Sin la cuenta de giros, si el robot frenó subiendo por la avenida 1 recorrería la avenida 15 en vez de la calle 50.
 - Errores típicos: contar 13 movimientos en el tramo (termina en (28,50)), olvidarse de la última esquina, y tomar las flores para contarlas sin devolverlas.
 

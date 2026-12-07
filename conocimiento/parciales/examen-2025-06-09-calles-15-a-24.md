@@ -255,18 +255,11 @@ Realice un programa para que el robot recorra 10 calles, comenzando en la calle 
 - **Las calles son 15 a 24**: `repetir 10` con una variable que empieza en 15 y sube de a 1. Cada calle se arranca en la avenida 1, mirando a la derecha.
 - **Hasta dónde camina**: hasta una esquina con solo flores (`flor y no papel`) o con solo papeles (`papel y no flor`). El `mientras` sigue mientras **no** se cumpla eso. Como seguro existe, no hace falta cuidar la avenida 100.
 - **No se modifica la esquina**: no se toma nada. Para saber si está vacía alcanzan las dos preguntas, sin contar flores ni papeles.
-- **Las vacías son del recorrido entero**: el contador va como `ES` por las 10 calles y se informa una sola vez al final.
+- **Las vacías son del recorrido entero**: el contador se pone en 0 una sola vez, antes de las 10 calles, y se informa una sola vez al final.
+- **Todo va en el cuerpo del robot**, sin procesos: en Introducción a la Informática no se ven procesos ni parámetros.
 
 ```rinfo
 programa Examen2025CallesQuinceAVeinticuatro
-procesos
-  proceso RecorrerCalle(ES vacias: numero)
-  comenzar
-    mientras ~((HayFlorEnLaEsquina & ~(HayPapelEnLaEsquina)) | (HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)))
-      si ~(HayFlorEnLaEsquina) & ~(HayPapelEnLaEsquina)
-        vacias := vacias + 1
-      mover
-  fin
 areas
   ciudad: AreaC(1,1,100,100)
 robots
@@ -280,7 +273,10 @@ robots
     calle := 15
     repetir 10
       Pos(1, calle)
-      RecorrerCalle(vacias)
+      mientras ~((HayFlorEnLaEsquina & ~(HayPapelEnLaEsquina)) | (HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)))
+        si ~(HayFlorEnLaEsquina) & ~(HayPapelEnLaEsquina)
+          vacias := vacias + 1
+        mover
       calle := calle + 1
     Informar(vacias)
   fin
@@ -296,7 +292,7 @@ Lo que mira quien corrige:
 
 - Una esquina con flores **y** papeles no corta el recorrido (no es "solo" ninguna de las dos) y tampoco es vacía: se pasa de largo sin contarla.
 - La esquina donde frena nunca está vacía, así que contar antes de `mover` adentro del `mientras` cubre todas las esquinas que hay que mirar, incluida la avenida 1.
-- `vacias` se pone en 0 una vez en el robot, no adentro de `RecorrerCalle`: si se reiniciara por calle, se informaría solo lo de la calle 24.
+- `vacias` se pone en 0 una vez, antes del `repetir 10`, no adentro: si se reiniciara por calle, se informaría solo lo de la calle 24.
 - Errores típicos: tomar las flores o papeles para "ver" la esquina (el enunciado lo prohíbe), y escribir la condición de corte como `HayFlorEnLaEsquina | HayPapelEnLaEsquina`, que también frena en una esquina con las dos cosas.
 
 Con la ciudad de prueba, en las calles 15 a 23 la avenida 2 tiene una flor y un papel (no corta ni cuenta) y la avenida 5 tiene solo flores o solo papeles (corta): las vacías de cada una son las avenidas 1, 3 y 4. La calle 24 ya tiene solo papeles en la avenida 1 y no suma ninguna. El robot informa 27.

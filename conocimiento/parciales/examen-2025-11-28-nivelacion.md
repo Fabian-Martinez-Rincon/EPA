@@ -277,56 +277,46 @@ Realice un programa para que el robot recorra la calle 50, cuente e informe la c
 - **Para la avenida 30 hay que mirar hacia arriba.** `Pos` no cambia la orientación, y después de la calle el robot mira a la derecha: hacen falta tres `derecha`. Como la esquina buscada puede no existir, el `mientras` también frena en la calle 100.
 - **"Solo papeles" es papel y no flor.**
 - **La esquina donde se detuvo** se informa con `PosAv` y `PosCa`. Si las contadas no son más de 15, el robot no recorre la avenida 30 y se detiene donde terminó la calle 50, (100,50): también se informa esa.
+- **Todo va en el cuerpo del robot**, sin procesos: en Introducción a la Informática no se ven procesos ni parámetros. El conteo de la esquina se escribe dos veces: adentro del `repetir 99` y para la última esquina.
 
 ```rinfo
 programa Nivelacion2025Calle50
-procesos
-  proceso ContarFlores(ES flo: numero)
-  comenzar
-    flo := 0
-    mientras HayFlorEnLaEsquina
-      tomarFlor
-      flo := flo + 1
-    repetir flo
-      depositarFlor
-  fin
-  proceso MirarEsquina(ES cant: numero)
-  variables
-    flo: numero
-  comenzar
-    ContarFlores(flo)
-    si ~(HayPapelEnLaEsquina) & (flo = 3)
-      cant := cant + 1
-  fin
-  proceso Calle50(ES cant: numero)
-  comenzar
-    cant := 0
-    Pos(1,50)
-    repetir 99
-      MirarEsquina(cant)
-      mover
-    MirarEsquina(cant)
-  fin
-  proceso Avenida30
-  comenzar
-    Pos(30,1)
-    mientras ~(HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)) & (PosCa < 100)
-      mover
-  fin
 areas
   ciudad: AreaC(1,1,100,100)
 robots
   robot robot1
   variables
     cant: numero
+    flo: numero
   comenzar
     derecha
-    Calle50(cant)
+    cant := 0
+    Pos(1,50)
+    repetir 99
+      flo := 0
+      mientras HayFlorEnLaEsquina
+        tomarFlor
+        flo := flo + 1
+      repetir flo
+        depositarFlor
+      si ~(HayPapelEnLaEsquina) & (flo = 3)
+        cant := cant + 1
+      mover
+    flo := 0
+    mientras HayFlorEnLaEsquina
+      tomarFlor
+      flo := flo + 1
+    repetir flo
+      depositarFlor
+    si ~(HayPapelEnLaEsquina) & (flo = 3)
+      cant := cant + 1
     Informar(cant)
     si cant > 15
       repetir 3
         derecha
-      Avenida30
+      Pos(30,1)
+      mientras ~(HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)) & (PosCa < 100)
+        mover
     Informar(PosAv)
     Informar(PosCa)
   fin
@@ -340,8 +330,8 @@ fin
 
 Lo que mira quien corrige:
 
-- `ContarFlores` pone `flo` en 0 en **cada** esquina y devuelve exactamente lo que tomó: la esquina queda como estaba.
+- `flo` vuelve a 0 en **cada** esquina y `repetir flo` devuelve exactamente lo que se tomó: la esquina queda como estaba.
 - La condición junta las dos cosas con `&`: sin papel **y** exactamente 3 flores. Una esquina con 3 flores y un papel no cuenta.
-- Errores típicos: mirar solo 99 esquinas de la calle, usar `>= 15`, olvidarse de girar antes de la avenida 30 (el robot la recorrería hacia la derecha, sobre la calle 1), y no cuidar la calle 100 en una búsqueda que puede no tener éxito.
+- Errores típicos: mirar solo 99 esquinas de la calle, no volver `flo` a 0 (sumaría las flores de toda la calle), usar `>= 15`, olvidarse de girar antes de la avenida 30 (el robot la recorrería hacia la derecha, sobre la calle 1), y no cuidar la calle 100 en una búsqueda que puede no tener éxito.
 
 Con la ciudad de prueba hay 16 esquinas de la calle 50 con exactamente 3 flores y ningún papel (avenidas 2 a 17). (20,50) tiene además un papel y (21,50) tiene 4 flores, así que no cuentan. El robot informa 16, que es más de 15, y recorre la avenida 30: pasa de largo por (30,10), que tiene una flor, y frena en (30,20), que tiene solo papeles. Informa 30 y 20.

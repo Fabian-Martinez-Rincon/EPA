@@ -260,40 +260,10 @@ Programe al robot para que recorra una escalera de 6 escalones de 4x4 cuadras in
 - **Hay que mirar todas las esquinas de la escalera**: antes de cada `mover`, y la última, (25,25), al terminar. "Solo papeles" es papel y no flor; para saberlo alcanzan las dos preguntas, sin tocar nada.
 - **En la avenida 26 hace falta contar papeles**: "al menos 2" no se sabe sin tomarlos. Se toman contando y se devuelven todos, así la esquina queda como estaba. Como no dice que la esquina seguro exista, el `mientras` también frena en la calle 100.
 - **Al llegar a (25,25) el robot mira hacia arriba** (el último escalón termina girando), y `Pos(26,1)` no cambia la orientación: sube por la avenida 26 sin girar.
+- **Todo va en el cuerpo del robot**, sin procesos: en Introducción a la Informática no se ven procesos ni parámetros. Por eso la pregunta por la esquina se escribe dos veces en cada escalón y el conteo de papeles, dos veces en la avenida.
 
 ```rinfo
 programa Redictado2026Tema2
-procesos
-  proceso Izquierda
-  comenzar
-    repetir 3
-      derecha
-  fin
-  proceso MirarEsquina(ES cant: numero)
-  comenzar
-    si HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)
-      cant := cant + 1
-  fin
-  proceso Escalon(ES cant: numero)
-  comenzar
-    repetir 4
-      MirarEsquina(cant)
-      mover
-    derecha
-    repetir 4
-      MirarEsquina(cant)
-      mover
-    Izquierda
-  fin
-  proceso ContarPapeles(ES pap: numero)
-  comenzar
-    pap := 0
-    mientras HayPapelEnLaEsquina
-      tomarPapel
-      pap := pap + 1
-    repetir pap
-      depositarPapel
-  fin
 areas
   ciudad: AreaC(1,1,100,100)
 robots
@@ -304,14 +274,35 @@ robots
   comenzar
     cant := 0
     repetir 6
-      Escalon(cant)
-    MirarEsquina(cant)
+      repetir 4
+        si HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)
+          cant := cant + 1
+        mover
+      derecha
+      repetir 4
+        si HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)
+          cant := cant + 1
+        mover
+      repetir 3
+        derecha
+    si HayPapelEnLaEsquina & ~(HayFlorEnLaEsquina)
+      cant := cant + 1
     Informar(cant)
     Pos(26,1)
-    ContarPapeles(pap)
+    pap := 0
+    mientras HayPapelEnLaEsquina
+      tomarPapel
+      pap := pap + 1
+    repetir pap
+      depositarPapel
     mientras ~((pap >= 2) & ~(HayFlorEnLaEsquina)) & (PosCa < 100)
       mover
-      ContarPapeles(pap)
+      pap := 0
+      mientras HayPapelEnLaEsquina
+        tomarPapel
+        pap := pap + 1
+      repetir pap
+        depositarPapel
   fin
 variables
   R-info: robot1
@@ -323,8 +314,8 @@ fin
 
 Lo que mira quien corrige:
 
-- `MirarEsquina` va **antes** de cada `mover` y una vez más al final: si se mira después de mover, (1,1) queda afuera; si no se mira al final, se pierde (25,25).
-- En `ContarPapeles`, `repetir pap` devuelve justo lo que se tomó en esa esquina, porque `pap` arranca en 0 en cada una.
-- Errores típicos: contar esquinas con papel sin mirar las flores (no es "solamente papeles"), tomar los papeles de la escalera para contarlos y no devolverlos, y olvidarse de `PosCa < 100` en la avenida 26.
+- La pregunta por la esquina va **antes** de cada `mover` y una vez más al final: si se mira después de mover, (1,1) queda afuera; si no se mira al final, se pierde (25,25).
+- En la avenida, `pap` vuelve a 0 en **cada** esquina antes de contar, y `repetir pap` devuelve justo lo que se tomó en esa esquina. La primera esquina, (26,1), se cuenta antes del `mientras`.
+- Errores típicos: contar esquinas con papel sin mirar las flores (no es "solamente papeles"), tomar los papeles de la escalera para contarlos y no devolverlos, no volver `pap` a 0 (sumaría los papeles de todas las esquinas) y olvidarse de `PosCa < 100` en la avenida 26.
 
 Con la ciudad de prueba hay solo papeles en (1,3), (5,7) y (25,25): el robot informa 3. (3,5) tiene también una flor y (10,9) queda fuera de la escalera. En la avenida 26 pasa de largo por la calle 10 (un solo papel) y por la 20 (tiene flor), y frena en (26,30), con 2 papeles. Todas las esquinas quedan como estaban.
